@@ -31,7 +31,7 @@ Adds estrogen pills into the game!
 | Skill | Triggers |
 |-------|---------|
 | `bash-tool-run` | "build", "run tests", "lint", "format", "verify build" |
-| `write-rool-run` | "implement", "write code", "add screen", "create feature" |
+| `write-tool-run` | "implement", "write code", "add screen", "create feature" |
 
 ---
 
