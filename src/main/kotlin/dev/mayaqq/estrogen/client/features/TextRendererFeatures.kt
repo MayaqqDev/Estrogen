@@ -20,6 +20,7 @@ object TextRendererFeatures {
     var uwufy: Boolean
         get() = uwufyInternal
         private set(value) {
+            if (uwufyInternal == value) return
             uwufyInternal = value
             dirty = true
         }
