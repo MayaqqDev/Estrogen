@@ -38,7 +38,7 @@ object JeiPluginRegister {
     val recipeTypes by lazy { buildMap {
         crvPlugins.forEach { plugin ->
             plugin.plugin.recipes.forEach { recipe ->
-                put(recipe.info.type, RecipeType(recipe.info.id, recipe.recipeClass.java) as RecipeType<Any>) }
+                put(recipe.info.type, RecipeType(recipe.info.id, RecipeHolder::class.java) as RecipeType<Any>) }
         }
     } }
 
@@ -189,20 +189,23 @@ object JeiPluginRegister {
                 }
 
                 override fun registerRecipes(registry: IRecipeRegistration) {
-                    recipeTypes.forEach { (type, jeiType) ->
+                    commonPlugin.plugin.recipes.forEach { recipe ->
+                        val type = recipe.info.type
+                        val jeiType = recipeTypes[type]!!
                         registry.addRecipes(jeiType, Minecraft.getInstance().level?.recipeManager?.recipes?.filter { it.value().type == type }?: return@forEach)
                     }
 
-                        pseudoRecipeTypes.forEach { (recipe, type) ->
-                            val list = buildList {
-                                recipe.dataSupplier.invoke().forEach { data ->
-                                    val method = recipe.builder::class.java.getMethod("invoke", Object::class.java)
-                                    method.isAccessible = true
-                                    add(method.invoke(recipe.builder, data) as CRVPseudoRecipe<*>)
-                                }
+                    commonPlugin.plugin.pseudoRecipes?.forEach { recipe ->
+                        val type = pseudoRecipeTypes[recipe]!!
+                        val list = buildList {
+                            recipe.dataSupplier.invoke().forEach { data ->
+                                val method = recipe.builder::class.java.getMethod("invoke", Object::class.java)
+                                method.isAccessible = true
+                                add(method.invoke(recipe.builder, data) as CRVPseudoRecipe<*>)
                             }
-                            registry.addRecipes(type, list)
                         }
+                        registry.addRecipes(type, list)
+                    }
 
                     // Hiding
                     commonPlugin.plugin.removedItems.forEach {
